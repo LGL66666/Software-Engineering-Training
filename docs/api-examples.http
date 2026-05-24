@@ -1,0 +1,195 @@
+### Database bootstrap
+# Before running this stage, create the local database:
+# CREATE DATABASE IF NOT EXISTS group_buy DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+# Then execute src/main/resources/schema.sql against the group_buy database.
+#
+# Web UI:
+# http://localhost:8080/login.html
+# http://localhost:8080/admin.html
+# http://localhost:8080/user.html
+# http://localhost:8080/leader.html
+
+### Login as admin
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}
+
+### Login as leader
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "leader",
+  "password": "leader123"
+}
+
+### Login as user
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "user",
+  "password": "user123"
+}
+
+### WeChat miniapp login
+# Requires group-buy.wx.miniapp.enabled=true and valid appid/secret in application.yml.
+POST http://localhost:8080/api/auth/wx-login
+Content-Type: application/json
+
+{
+  "code": "replace-with-miniapp-login-code"
+}
+
+### Create product
+POST http://localhost:8080/api/admin/products
+Content-Type: application/json
+Authorization: Bearer replace-with-admin-token
+
+{
+  "name": "Apple Gift Box",
+  "price": 99.00,
+  "stock": 100,
+  "description": "Fresh fruit gift box",
+  "imageUrl": "https://example.com/apple.jpg"
+}
+
+### Off shelf product
+PUT http://localhost:8080/api/admin/products/1/status
+Content-Type: application/json
+Authorization: Bearer replace-with-admin-token
+
+{
+  "status": "OFF_SHELF"
+}
+
+### Create activity
+POST http://localhost:8080/api/admin/activities
+Content-Type: application/json
+Authorization: Bearer replace-with-admin-token
+
+{
+  "productId": 1,
+  "title": "Community Apple Group Buy",
+  "description": "Fresh fruit group-buy activity",
+  "limitPerUser": 5,
+  "minGroupSize": 10,
+  "startAt": "2026-01-01T09:00:00",
+  "endAt": "2099-12-31T23:59:59"
+}
+
+### Close activity
+POST http://localhost:8080/api/admin/activities/1/close
+Authorization: Bearer replace-with-admin-token
+
+### Set commission rule
+PUT http://localhost:8080/api/admin/commission-rules/1
+Content-Type: application/json
+Authorization: Bearer replace-with-admin-token
+
+{
+  "rate": 0.08
+}
+
+### List running activities
+GET http://localhost:8080/api/user/activities
+Authorization: Bearer replace-with-user-token
+
+### Create full-payment order
+POST http://localhost:8080/api/user/orders
+Content-Type: application/json
+Authorization: Bearer replace-with-user-token
+
+{
+  "leaderId": 10,
+  "activityId": 1,
+  "quantity": 2,
+  "paymentType": "FULL"
+}
+
+### Create deposit-balance order
+POST http://localhost:8080/api/user/orders
+Content-Type: application/json
+Authorization: Bearer replace-with-user-token
+
+{
+  "leaderId": 10,
+  "activityId": 1,
+  "quantity": 1,
+  "paymentType": "DEPOSIT_BALANCE"
+}
+
+### Pay order
+POST http://localhost:8080/api/user/orders/1/pay
+Authorization: Bearer replace-with-user-token
+
+### Cancel pending order
+POST http://localhost:8080/api/user/orders/1/cancel
+Authorization: Bearer replace-with-user-token
+
+### Request refund
+POST http://localhost:8080/api/user/orders/1/refund
+Content-Type: application/json
+Authorization: Bearer replace-with-user-token
+
+{
+  "reason": "change of plan"
+}
+
+### List user refunds
+GET http://localhost:8080/api/user/100/refunds
+Authorization: Bearer replace-with-user-token
+
+### Pay deposit-balance order again for balance
+POST http://localhost:8080/api/user/orders/2/pay
+Authorization: Bearer replace-with-user-token
+
+### List order payment records
+GET http://localhost:8080/api/user/orders/1/payments
+Authorization: Bearer replace-with-user-token
+
+### List leader orders
+GET http://localhost:8080/api/leader/10/orders
+Authorization: Bearer replace-with-leader-token
+
+### List leader paid orders
+GET http://localhost:8080/api/leader/10/orders?status=PAID
+Authorization: Bearer replace-with-leader-token
+
+### Verify order
+POST http://localhost:8080/api/leader/orders/1/verify
+Content-Type: application/json
+Authorization: Bearer replace-with-leader-token
+
+{
+  "verifyCode": "replace-with-order-verify-code"
+}
+
+### Settle commissions
+# Quartz also settles SETTLEABLE commissions automatically according to group-buy.commission-settlement.cron.
+POST http://localhost:8080/api/admin/commissions/settle
+Authorization: Bearer replace-with-admin-token
+
+### List commissions
+GET http://localhost:8080/api/admin/commissions
+Authorization: Bearer replace-with-admin-token
+
+### List payment records
+GET http://localhost:8080/api/admin/payments
+Authorization: Bearer replace-with-admin-token
+
+### List admin orders by status
+GET http://localhost:8080/api/admin/orders?status=PAID
+Authorization: Bearer replace-with-admin-token
+
+### List refund requests
+GET http://localhost:8080/api/admin/refunds
+Authorization: Bearer replace-with-admin-token
+
+### Approve refund
+POST http://localhost:8080/api/admin/refunds/1/approve
+Authorization: Bearer replace-with-admin-token

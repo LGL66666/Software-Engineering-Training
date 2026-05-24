@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>用户端 - 社区团购</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body data-page="user">
+  <div class="shell">
+    <aside class="side">
+      <h1>用户端</h1>
+      <p id="current-user"></p>
+      <a class="nav-link active" href="/user.html">下单支付</a>
+      <a class="nav-link" href="/admin.html">管理端</a>
+      <a class="nav-link" href="/leader.html">团长端</a>
+      <button id="logout" class="danger">退出登录</button>
+    </aside>
+    <main class="main">
+      <div class="topbar">
+        <h2>活动、订单、支付</h2>
+        <div id="message" class="message"></div>
+      </div>
+      <section class="grid">
+        <div class="card">
+          <h3>创建订单</h3>
+          <form id="order-form">
+            <div class="form-row">
+              <label>活动 ID<input name="activityId" type="number" value="1" required></label>
+              <label>团长 ID<input name="leaderId" type="number" value="10" required></label>
+              <label>数量<input name="quantity" type="number" value="1" required></label>
+              <label>支付模式
+                <select name="paymentType">
+                  <option value="FULL">全额付款</option>
+                  <option value="DEPOSIT_BALANCE">定金尾款</option>
+                </select>
+              </label>
+            </div>
+            <button type="submit">下单</button>
+          </form>
+        </div>
+        <div class="card wide">
+          <h3>进行中活动</h3>
+          <table><thead><tr><th>ID</th><th>标题</th><th>商品</th><th>结束时间</th><th>状态</th></tr></thead><tbody id="activities-body"></tbody></table>
+        </div>
+        <div class="card wide">
+          <h3>我的订单</h3>
+          <table><thead><tr><th>ID</th><th>活动</th><th>团长</th><th>数量</th><th>支付模式</th><th>总额</th><th>已付</th><th>状态</th><th>核销码</th><th>操作</th></tr></thead><tbody id="orders-body"></tbody></table>
+        </div>
+        <div class="card wide">
+          <h3>订单支付记录</h3>
+          <table><thead><tr><th>ID</th><th>订单</th><th>金额</th><th>支付模式</th><th>渠道</th><th>状态</th><th>支付时间</th></tr></thead><tbody id="order-payments-body"></tbody></table>
+        </div>
+        <div class="card wide">
+          <h3>退款记录</h3>
+          <table><thead><tr><th>ID</th><th>订单</th><th>金额</th><th>状态</th><th>原因</th><th>申请时间</th><th>审批时间</th></tr></thead><tbody id="refunds-body"></tbody></table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: group-buy
+  datasource:
+    url: ${GROUP_BUY_DB_URL:jdbc:mysql://localhost:3306/group_buy?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false}
+    username: ${GROUP_BUY_DB_USERNAME:root}
+    password: ${GROUP_BUY_DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  quartz:
+    job-store-type: memory
+
+group-buy:
+  auth:
+    token-secret: ${GROUP_BUY_TOKEN_SECRET:group-buy-dev-secret-change-me}
+    token-ttl-seconds: ${GROUP_BUY_TOKEN_TTL_SECONDS:86400}
+  wx:
+    miniapp:
+      enabled: ${GROUP_BUY_WX_MINIAPP_ENABLED:false}
+      appid: ${GROUP_BUY_WX_MINIAPP_APPID:}
+      secret: ${GROUP_BUY_WX_MINIAPP_SECRET:}
+  wechat-pay:
+    enabled: ${GROUP_BUY_WECHAT_PAY_ENABLED:false}
+    merchant-id: ${GROUP_BUY_WECHAT_PAY_MERCHANT_ID:}
+    certificate-path: ${GROUP_BUY_WECHAT_PAY_CERTIFICATE_PATH:}
+    notify-url: ${GROUP_BUY_WECHAT_PAY_NOTIFY_URL:}
+  commission-settlement:
+    enabled: ${GROUP_BUY_COMMISSION_SETTLEMENT_ENABLED:true}
+    cron: ${GROUP_BUY_COMMISSION_SETTLEMENT_CRON:0 0/10 * * * ?}
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-enums-package: com.community.groupbuy.domain
+  configuration:
+    map-underscore-to-camel-case: true
+    default-enum-type-handler: org.apache.ibatis.type.EnumTypeHandler
+  global-config:
+    db-config:
+      id-type: auto
+
+logging:
+  level:
+    com.community.groupbuy: info
