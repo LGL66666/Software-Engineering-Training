@@ -159,6 +159,7 @@ public class OrderService {
         if (order.getStatus() != OrderStatus.PENDING_PAYMENT) {
             throw new BizException("Only pending payment orders can be cancelled");
         }
+        productService.restoreStock(order.getProductId(), order.getQuantity());
         order.setStatus(OrderStatus.CANCELLED);
         orderMapper.updateById(order);
         return order;
@@ -202,6 +203,8 @@ public class OrderService {
             return record;
         }
         Order order = getRequired(record.getOrderId());
+        productService.restoreStock(order.getProductId(), order.getQuantity());
+        commissionService.reverseCommission(order.getId());
         order.setStatus(OrderStatus.REFUNDED);
         orderMapper.updateById(order);
         record.setStatus(RefundStatus.APPROVED);
@@ -256,5 +259,21 @@ public class OrderService {
     public List<RefundRecord> listRefundsByUser(Long userId) {
         return refundRecordMapper.selectList(Wrappers.<RefundRecord>lambdaQuery()
                 .eq(RefundRecord::getUserId, userId));
+    }
+
+    @Transactional
+    public int cancelTimeoutOrders(int timeoutMinutes) {
+        LocalDateTime deadline = LocalDateTime.now().minusMinutes(timeoutMinutes);
+        List<Order> timeoutOrders = orderMapper.selectList(Wrappers.<Order>lambdaQuery()
+                .eq(Order::getStatus, OrderStatus.PENDING_PAYMENT)
+                .lt(Order::getCreatedAt, deadline));
+        int count = 0;
+        for (Order order : timeoutOrders) {
+            productService.restoreStock(order.getProductId(), order.getQuantity());
+            order.setStatus(OrderStatus.CANCELLED);
+            orderMapper.updateById(order);
+            count++;
+        }
+        return count;
     }
 }

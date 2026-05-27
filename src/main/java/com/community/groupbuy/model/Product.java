@@ -78,6 +78,10 @@ public class Product {
         this.stock -= quantity;
     }
 
+    public void restoreStock(int quantity) {
+        this.stock += quantity;
+    }
+
     public String getDescription() {
         return description;
     }

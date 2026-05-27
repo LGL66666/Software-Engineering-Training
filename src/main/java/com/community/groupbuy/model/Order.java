@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import com.community.groupbuy.domain.OrderStatus;
 import com.community.groupbuy.domain.PaymentType;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @TableName("group_order")
@@ -23,6 +24,7 @@ public class Order {
     private BigDecimal paidAmount;
     private OrderStatus status;
     private String verifyCode;
+    private LocalDateTime createdAt;
 
     public Order() {
     }
@@ -50,6 +52,7 @@ public class Order {
         this.paidAmount = BigDecimal.ZERO;
         this.status = OrderStatus.PENDING_PAYMENT;
         this.verifyCode = UUID.randomUUID().toString().substring(0, 8);
+        this.createdAt = LocalDateTime.now();
     }
 
     public Long getId() {
@@ -146,5 +149,13 @@ public class Order {
 
     public void setVerifyCode(String verifyCode) {
         this.verifyCode = verifyCode;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 }

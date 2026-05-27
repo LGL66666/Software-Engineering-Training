@@ -20,6 +20,7 @@
 - 已加入微信小程序登录适配接口，默认关闭，配置后可启用
 - 已加入商品图片、描述、上下架状态，活动详情、限购、成团人数和手动关闭
 - 已加入订单取消、退款申请和管理员退款审批
+- 已加入订单超时自动取消（Quartz 每分钟扫描）、库存回补、退款后佣金冲正
 - 已加入登录页、管理端、用户端、团长端静态页面
 - 已加入 Docker Compose 和 Windows 本地启动脚本
 
@@ -55,6 +56,12 @@ src/main/resources/schema.sql
 
 ```text
 docs/migration-v2.sql
+```
+
+如果是从 v2 升级，执行：
+
+```text
+docs/migration-v3.sql
 ```
 
 默认连接配置在 `src/main/resources/application.yml`，支持通过环境变量覆盖：
@@ -118,9 +125,11 @@ group-buy:
 
 相关敏感配置也可以使用环境变量：`GROUP_BUY_WX_MINIAPP_APPID`、`GROUP_BUY_WX_MINIAPP_SECRET`、`GROUP_BUY_WECHAT_PAY_MERCHANT_ID`、`GROUP_BUY_WECHAT_PAY_CERTIFICATE_PATH`、`GROUP_BUY_WECHAT_PAY_NOTIFY_URL`。
 
-## 定时结算配置
+## 定时任务配置
 
-系统默认每 10 分钟执行一次可结算佣金扫描：
+系统包含两个定时任务：
+
+**佣金结算**：默认每 10 分钟扫描并结算可结算佣金：
 
 ```yaml
 group-buy:
@@ -129,7 +138,18 @@ group-buy:
     cron: 0 0/10 * * * ?
 ```
 
-如需关闭自动结算，可将 `enabled` 改为 `false`，仍然可以通过管理端接口手动结算。
+**订单超时取消**：默认每分钟扫描超时未付款订单并自动取消（同时回补库存）：
+
+```yaml
+group-buy:
+  order:
+    timeout-minutes: 30
+  order-timeout:
+    enabled: true
+    cron: 0 * * * * ?
+```
+
+如需关闭自动结算或超时取消，可将对应 `enabled` 改为 `false`，仍然可以通过管理端接口手动触发。
 
 ## 运行项目
 
@@ -216,6 +236,7 @@ RUNNING -> CLOSED（管理员手动关闭）
 - `GET /api/admin/orders?status=PAID`
 - `GET /api/admin/refunds`
 - `POST /api/admin/refunds/{refundId}/approve`
+- `POST /api/admin/orders/cancel-timeout`
 
 用户端：
 
@@ -263,6 +284,6 @@ docs/final-report.md
 ## 下一阶段建议
 
 1. 接入真实微信支付回调，由回调推进订单支付状态。
-2. 增加订单超时取消、库存回补、退款后佣金冲正等边界处理。
+2. ~~增加订单超时取消、库存回补、退款后佣金冲正等边界处理。~~（已完成）
 3. 用 Vue 或 React 重构前端页面，增加分页、筛选和更完整的表单校验。
 4. 增加后端服务 Dockerfile，将 MySQL 和应用服务一起纳入 Compose。

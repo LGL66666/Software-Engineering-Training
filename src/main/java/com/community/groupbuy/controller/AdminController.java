@@ -114,6 +114,12 @@ public class AdminController {
         return ApiResponse.ok(commissionService.settleAllSettleable());
     }
 
+    @PostMapping("/orders/cancel-timeout")
+    public ApiResponse<Integer> cancelTimeoutOrders() {
+        AuthContext.requireRole(UserRole.ADMIN);
+        return ApiResponse.ok(orderService.cancelTimeoutOrders(30));
+    }
+
     @GetMapping("/payments")
     public ApiResponse<List<PaymentRecord>> listPayments() {
         AuthContext.requireRole(UserRole.ADMIN);

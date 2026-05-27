@@ -26,6 +26,11 @@ group-buy:
   commission-settlement:
     enabled: false
     cron: 0 0/10 * * * ?
+  order:
+    timeout-minutes: 30
+  order-timeout:
+    enabled: false
+    cron: 0 * * * * ?
 
 mybatis-plus:
   type-enums-package: com.community.groupbuy.domain

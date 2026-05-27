@@ -44,8 +44,8 @@
               <label>详情<input name="description" value="社区团购限时活动"></label>
               <label>单人限购<input name="limitPerUser" type="number" value="5"></label>
               <label>成团人数<input name="minGroupSize" type="number" value="10"></label>
-              <label>开始时间<input name="startAt" value="2026-01-01T09:00:00" required></label>
-              <label>结束时间<input name="endAt" value="2099-12-31T23:59:59" required></label>
+              <label>开始时间<input name="startAt" type="datetime-local" value="2026-01-01T09:00:00" required></label>
+              <label>结束时间<input name="endAt" type="datetime-local" value="2099-12-31T23:59:59" required></label>
             </div>
             <button type="submit">创建活动</button>
           </form>

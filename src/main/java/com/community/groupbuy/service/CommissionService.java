@@ -80,15 +80,37 @@ public class CommissionService {
     }
 
     @Transactional
+    public void reverseCommission(Long orderId) {
+        CommissionRecord record = recordMapper.selectOne(Wrappers.<CommissionRecord>lambdaQuery()
+                .eq(CommissionRecord::getOrderId, orderId));
+        if (record == null) {
+            return;
+        }
+        if (record.getStatus() == CommissionStatus.REVERSED) {
+            return;
+        }
+        record.setStatus(CommissionStatus.REVERSED);
+        record.setReversedAt(LocalDateTime.now());
+        recordMapper.updateById(record);
+    }
+
+    @Transactional
     public List<CommissionRecord> settleAllSettleable() {
         LocalDateTime now = LocalDateTime.now();
         List<CommissionRecord> settleableRecords = recordMapper.selectList(Wrappers.<CommissionRecord>lambdaQuery()
                 .eq(CommissionRecord::getStatus, CommissionStatus.SETTLEABLE));
         for (CommissionRecord record : settleableRecords) {
-            record.setStatus(CommissionStatus.SETTLED);
-            record.setSettledAt(now);
-            recordMapper.updateById(record);
-            completeOrderAfterSettlement(record.getOrderId());
+            int updated = recordMapper.update(null,
+                    Wrappers.<CommissionRecord>lambdaUpdate()
+                            .eq(CommissionRecord::getId, record.getId())
+                            .eq(CommissionRecord::getStatus, CommissionStatus.SETTLEABLE)
+                            .set(CommissionRecord::getStatus, CommissionStatus.SETTLED)
+                            .set(CommissionRecord::getSettledAt, now));
+            if (updated > 0) {
+                record.setStatus(CommissionStatus.SETTLED);
+                record.setSettledAt(now);
+                completeOrderAfterSettlement(record.getOrderId());
+            }
         }
         return settleableRecords;
     }

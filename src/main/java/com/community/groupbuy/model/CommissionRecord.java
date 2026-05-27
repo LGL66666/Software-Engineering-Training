@@ -16,6 +16,7 @@ public class CommissionRecord {
     private BigDecimal amount;
     private CommissionStatus status;
     private LocalDateTime settledAt;
+    private LocalDateTime reversedAt;
 
     public CommissionRecord() {
     }
@@ -74,5 +75,13 @@ public class CommissionRecord {
 
     public void setSettledAt(LocalDateTime settledAt) {
         this.settledAt = settledAt;
+    }
+
+    public LocalDateTime getReversedAt() {
+        return reversedAt;
+    }
+
+    public void setReversedAt(LocalDateTime reversedAt) {
+        this.reversedAt = reversedAt;
     }
 }

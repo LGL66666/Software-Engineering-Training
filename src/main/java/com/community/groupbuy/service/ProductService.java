@@ -68,6 +68,15 @@ public class ProductService {
         productMapper.updateById(product);
     }
 
+    public synchronized void restoreStock(Long productId, int quantity) {
+        Product product = getRequired(productId);
+        if (quantity <= 0) {
+            throw new BizException("Quantity must be greater than 0");
+        }
+        product.restoreStock(quantity);
+        productMapper.updateById(product);
+    }
+
     public Product updateStatus(Long productId, ProductStatus status) {
         Product product = getRequired(productId);
         product.setStatus(status);

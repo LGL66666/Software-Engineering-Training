@@ -7,7 +7,7 @@ spring:
   datasource:
     url: ${GROUP_BUY_DB_URL:jdbc:mysql://localhost:3306/group_buy?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false}
     username: ${GROUP_BUY_DB_USERNAME:root}
-    password: ${GROUP_BUY_DB_PASSWORD:}
+    password: ${GROUP_BUY_DB_PASSWORD:Qq18124847385}
     driver-class-name: com.mysql.cj.jdbc.Driver
   quartz:
     job-store-type: memory
@@ -29,6 +29,11 @@ group-buy:
   commission-settlement:
     enabled: ${GROUP_BUY_COMMISSION_SETTLEMENT_ENABLED:true}
     cron: ${GROUP_BUY_COMMISSION_SETTLEMENT_CRON:0 0/10 * * * ?}
+  order:
+    timeout-minutes: ${GROUP_BUY_ORDER_TIMEOUT_MINUTES:30}
+  order-timeout:
+    enabled: ${GROUP_BUY_ORDER_TIMEOUT_ENABLED:true}
+    cron: ${GROUP_BUY_ORDER_TIMEOUT_CRON:0 * * * * ?}
 
 mybatis-plus:
   mapper-locations: classpath*:/mapper/**/*.xml

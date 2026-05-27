@@ -67,6 +67,7 @@ CREATE TABLE group_order (
   paid_amount DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
   status VARCHAR(32) NOT NULL,
   verify_code VARCHAR(32) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   CONSTRAINT uk_group_order_verify_code UNIQUE (verify_code)
 );
@@ -90,6 +91,7 @@ CREATE TABLE commission_record (
   amount DECIMAL(10, 2) NOT NULL,
   status VARCHAR(32) NOT NULL,
   settled_at DATETIME NULL,
+  reversed_at DATETIME NULL,
   PRIMARY KEY (id)
 );
 

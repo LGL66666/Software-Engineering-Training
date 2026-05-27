@@ -322,6 +322,52 @@ class OrderFlowTest {
                 .andExpect(jsonPath("$.code").value(400));
     }
 
+    @Test
+    void cancelTimeoutEndpointIsAccessible() throws Exception {
+        String adminToken = login("admin", "admin123");
+        String userToken = login("user", "user123");
+        Long productId = createProduct(adminToken);
+        Long activityId = createActivity(adminToken, productId);
+        createOrder(userToken, activityId, 1, "FULL");
+
+        mockMvc.perform(post("/api/admin/orders/cancel-timeout")
+                        .header("Authorization", bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(0));
+    }
+
+    @Test
+    void reversedCommissionsNotSettled() throws Exception {
+        String adminToken = login("admin", "admin123");
+        String userToken = login("user", "user123");
+        Long productId = createProduct(adminToken);
+        Long activityId = createActivity(adminToken, productId);
+        setCommissionRule(adminToken, productId);
+        Long orderId = createOrder(userToken, activityId, 1, "FULL");
+
+        mockMvc.perform(post("/api/user/orders/{orderId}/pay", orderId)
+                        .header("Authorization", bearer(userToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("PAID"));
+
+        MvcResult refundResult = mockMvc.perform(post("/api/user/orders/{orderId}/refund", orderId)
+                        .header("Authorization", bearer(userToken))
+                        .contentType(JSON)
+                        .content("{\"reason\": \"test\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        Long refundId = data(refundResult).get("id").asLong();
+
+        mockMvc.perform(post("/api/admin/refunds/{refundId}/approve", refundId)
+                        .header("Authorization", bearer(adminToken)))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/admin/commissions/settle")
+                        .header("Authorization", bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(0)));
+    }
+
     private String login(String username, String password) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/auth/login")
                         .contentType(JSON)
