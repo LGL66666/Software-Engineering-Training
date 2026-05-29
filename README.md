@@ -1,17 +1,30 @@
-﻿# 鍩轰簬 Spring Boot 鐨勭ぞ鍖哄洟璐鐞嗙郴缁?
-杩欐槸涓€涓ぞ鍖哄洟璐鐞嗙郴缁熼」鐩€傚綋鍓嶅凡缁忓畬鎴愬悗绔?MVP銆佹暟鎹簱鎸佷箙鍖栥€佺櫥褰曟潈闄愭帶鍒躲€佽鍗?娲诲姩鐘舵€佹祦杞皝瑁呫€佹ā鎷熸敮浠樿褰曘€佸井淇″皬绋嬪簭鐧诲綍閫傞厤灞傘€丵uartz 鑷姩浣ｉ噾缁撶畻锛屼互鍙婅交閲?Web UI銆?
-## 褰撳墠杩涘害
+# 基于 Spring Boot 的社区团购管理系统
 
-- Spring Boot 鍚庣椤圭洰楠ㄦ灦
-- 閫氱敤鎺ュ彛杩斿洖缁撴瀯鍜屽紓甯稿鐞?- 绠＄悊绔帴鍙ｏ細鍟嗗搧銆佸洟璐椿鍔ㄣ€佷剑閲戣鍒欍€佷剑閲戠粨绠?- 鐢ㄦ埛绔帴鍙ｏ細鏌ョ湅鍥㈣喘銆佷笅鍗曘€佷粯娆俱€佹煡鐪嬭鍗?- 鍥㈤暱绔帴鍙ｏ細鏌ョ湅鎺ㄥ箍璁㈠崟銆佹牳閿€璁㈠崟銆佹煡鐪嬩剑閲?- 鏀寔鍏ㄩ浠樻鍜屽畾閲戝姞灏炬涓ょ浠樻妯″紡
-- 宸插姞鍏?MyBatis-Plus銆丮ySQL 椹卞姩銆丮apper 鎺ュ彛鍜屽缓琛ㄨ剼鏈?- 鏈嶅姟灞傚凡浠庡唴瀛?Map 鏀逛负 Mapper 鏁版嵁搴撹鍐?- 宸插姞鍏ヨ鍗曠姸鎬佹満锛岀粺涓€绠＄悊浠樻銆佹牳閿€銆佸畬鎴愮瓑鐘舵€佹祦杞?- 宸插姞鍏ユ椿鍔ㄧ姸鎬佹満锛屾寜娲诲姩璧锋鏃堕棿鑷姩鍒锋柊鏈紑濮嬨€佽繘琛屼腑銆佸凡缁撴潫鐘舵€?- 宸插姞鍏?Quartz 瀹氭椂浠诲姟锛岃嚜鍔ㄦ壂鎻忓苟缁撶畻鍙粨绠椾剑閲?- 宸插姞鍏ョ鐞嗗憳銆佸洟闀裤€佺敤鎴蜂笁绫昏处鍙风櫥褰曞拰鎺ュ彛鏉冮檺鎺у埗
-- 宸插姞鍏ユā鎷熸敮浠樻湇鍔″拰鏀粯璁板綍鏌ヨ
-- 宸插姞鍏ュ井淇″皬绋嬪簭鐧诲綍閫傞厤鎺ュ彛锛岄粯璁ゅ叧闂紝閰嶇疆鍚庡彲鍚敤
-- 宸插姞鍏ュ晢鍝佸浘鐗囥€佹弿杩般€佷笂涓嬫灦鐘舵€侊紝娲诲姩璇︽儏銆侀檺璐€佹垚鍥汉鏁板拰鎵嬪姩鍏抽棴
-- 宸插姞鍏ヨ鍗曞彇娑堛€侀€€娆剧敵璇峰拰绠＄悊鍛橀€€娆惧鎵?- 宸插姞鍏ヨ鍗曡秴鏃惰嚜鍔ㄥ彇娑堬紙Quartz 姣忓垎閽熸壂鎻忥級銆佸簱瀛樺洖琛ャ€侀€€娆惧悗浣ｉ噾鍐叉
-- 宸插姞鍏ョ櫥褰曢〉銆佺鐞嗙銆佺敤鎴风銆佸洟闀跨闈欐€侀〉闈?- 宸插姞鍏?Docker Compose 鍜?Windows 鏈湴鍚姩鑴氭湰
+这是一个社区团购管理系统项目。当前已经完成后端 MVP、数据库持久化、登录权限控制、订单/活动状态流转封装、模拟支付记录、微信小程序登录适配层、Quartz 自动佣金结算，以及轻量 Web UI。
 
-## 鎶€鏈爤
+## 当前进度
+
+- Spring Boot 后端项目骨架
+- 通用接口返回结构和异常处理
+- 管理端接口：商品、团购活动、佣金规则、佣金结算
+- 用户端接口：查看团购、下单、付款、查看订单
+- 团长端接口：查看推广订单、核销订单、查看佣金
+- 支持全额付款和定金加尾款两种付款模式
+- 已加入 MyBatis-Plus、MySQL 驱动、Mapper 接口和建表脚本
+- 服务层已从内存 Map 改为 Mapper 数据库读写
+- 已加入订单状态机，统一管理付款、核销、完成等状态流转
+- 已加入活动状态机，按活动起止时间自动刷新未开始、进行中、已结束状态
+- 已加入 Quartz 定时任务，自动扫描并结算可结算佣金
+- 已加入管理员、团长、用户三类账号登录和接口权限控制
+- 已加入模拟支付服务和支付记录查询
+- 已加入微信小程序登录适配接口，默认关闭，配置后可启用
+- 已加入商品图片、描述、上下架状态，活动详情、限购、成团人数和手动关闭
+- 已加入订单取消、退款申请和管理员退款审批
+- 已加入订单超时自动取消（Quartz 每分钟扫描）、库存回补、退款后佣金冲正
+- 已加入登录页、管理端、用户端、团长端静态页面
+- 已加入 Docker Compose 和 Windows 本地启动脚本
+
+## 技术栈
 
 - Java 17
 - Spring Boot 2.7.18
@@ -20,40 +33,45 @@
 - MySQL 8.x
 - Quartz
 - wx-java-miniapp
-- H2 娴嬭瘯鏁版嵁搴?- JUnit 5
+- H2 测试数据库
+- JUnit 5
 
-## 鏁版嵁搴撳噯澶?
-鍏堝垱寤烘暟鎹簱锛?
+## 数据库准备
+
+先创建数据库：
+
 ```sql
 CREATE DATABASE IF NOT EXISTS group_buy
   DEFAULT CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 ```
 
-鐒跺悗鍦?`group_buy` 鏁版嵁搴撲腑鎵ц锛?
+然后在 `group_buy` 数据库中执行：
+
 ```text
 src/main/resources/schema.sql
 ```
 
-濡傛灉浣犲凡缁忔墽琛岃繃鏃х増寤鸿〃鑴氭湰锛屽彧闇€瑕佽ˉ鎵ц涓€娆★細
+如果你已经执行过旧版建表脚本，只需要补执行一次：
 
 ```text
 docs/migration-v2.sql
 ```
 
-濡傛灉鏄粠 v2 鍗囩骇锛屾墽琛岋細
+如果是从 v2 升级，执行：
 
 ```text
 docs/migration-v3.sql
 ```
 
-濡傛灉鏄粠 v3 鍗囩骇锛屾墽琛岋細
+如果是从 v3 升级，执行：
 
 ```text
 docs/migration-v4.sql
 ```
 
-榛樿杩炴帴閰嶇疆鍦?`src/main/resources/application.yml`锛屾敮鎸侀€氳繃鐜鍙橀噺瑕嗙洊锛?
+默认连接配置在 `src/main/resources/application.yml`，支持通过环境变量覆盖：
+
 ```yaml
 spring:
   datasource:
@@ -62,40 +80,46 @@ spring:
     password: ${GROUP_BUY_DB_PASSWORD:}
 ```
 
-鏈湴杩愯鍓嶅缓璁缃?`GROUP_BUY_DB_PASSWORD`锛屾垨鍙傝€?`src/main/resources/application-dev.yml.example` 鍒涘缓鏈湴寮€鍙戦厤缃€?
-涔熷彲浠ョ敤 Docker Compose 鍚姩 MySQL 8锛?
+本地运行前建议设置 `GROUP_BUY_DB_PASSWORD`，或参考 `src/main/resources/application-dev.yml.example` 创建本地开发配置。
+
+也可以用 Docker Compose 启动 MySQL 8：
+
 ```bash
 docker compose up -d mysql
 ```
 
-棣栨鍚姩浼氳嚜鍔ㄦ寕杞芥墽琛?`src/main/resources/schema.sql`銆傚鏋滄槸鏃ф暟鎹簱鍗囩骇锛屽彧鎵ц涓€娆?`docs/migration-v2.sql`銆?
-## 榛樿璐﹀彿
+首次启动会自动挂载执行 `src/main/resources/schema.sql`。如果是旧数据库升级，只执行一次 `docs/migration-v2.sql`。
 
-鎵ц `schema.sql` 鍚庝細鍐欏叆涓夌被婕旂ず璐﹀彿锛?
-| 瑙掕壊 | 鐢ㄦ埛鍚?| 瀵嗙爜 | 榛樿 ID |
+## 默认账号
+
+执行 `schema.sql` 后会写入三类演示账号：
+
+| 角色 | 用户名 | 密码 | 默认 ID |
 | --- | --- | --- | --- |
-| 绠＄悊鍛?| `admin` | `admin123` | `1` |
-| 鍥㈤暱 | `leader` | `leader123` | `10` |
-| 鐢ㄦ埛 | `user` | `user123` | `100` |
+| 管理员 | `admin` | `admin123` | `1` |
+| 团长 | `leader` | `leader123` | `10` |
+| 用户 | `user` | `user123` | `100` |
 
-鐧诲綍鎺ュ彛锛?
+登录接口：
+
 ```text
 POST /api/auth/login
 ```
 
-鐧诲綍鎴愬姛鍚庯紝灏嗚繑鍥炵殑 `token` 鏀惧埌鍚庣画璇锋眰澶达細
+登录成功后，将返回的 `token` 放到后续请求头：
 
 ```text
 Authorization: Bearer <token>
 ```
 
-寰俊灏忕▼搴忕櫥褰曟帴鍙ｏ細
+微信小程序登录接口：
 
 ```text
 POST /api/auth/wx-login
 ```
 
-榛樿鍏抽棴锛屽闇€鍚敤锛岄渶瑕佸湪 `application.yml` 閰嶇疆锛?
+默认关闭，如需启用，需要在 `application.yml` 配置：
+
 ```yaml
 group-buy:
   wx:
@@ -105,8 +129,9 @@ group-buy:
       secret: your-secret
 ```
 
-鐩稿叧鏁忔劅閰嶇疆涔熷彲浠ヤ娇鐢ㄧ幆澧冨彉閲忥細`GROUP_BUY_WX_MINIAPP_APPID`銆乣GROUP_BUY_WX_MINIAPP_SECRET`銆?
-寰俊鏀粯鍥炶皟榛樿鍏抽棴锛屽闇€鎺ュ叆鐪熷疄寰俊鏀粯 V3 鍥炶皟锛岄渶瑕侀厤缃細
+相关敏感配置也可以使用环境变量：`GROUP_BUY_WX_MINIAPP_APPID`、`GROUP_BUY_WX_MINIAPP_SECRET`。
+
+微信支付回调默认关闭，如需接入真实微信支付 V3 回调，需要配置：
 
 ```yaml
 group-buy:
@@ -120,17 +145,22 @@ group-buy:
     notify-url: https://your-domain/api/pay/wechat/notify
 ```
 
-涔熷彲浠ヤ娇鐢ㄧ幆澧冨彉閲忥細`GROUP_BUY_WECHAT_PAY_APPID`銆乣GROUP_BUY_WECHAT_PAY_MERCHANT_ID`銆乣GROUP_BUY_WECHAT_PAY_MERCHANT_SERIAL_NO`銆乣GROUP_BUY_WECHAT_PAY_API_V3_KEY`銆乣GROUP_BUY_WECHAT_PAY_PRIVATE_KEY_PATH`銆乣GROUP_BUY_WECHAT_PAY_NOTIFY_URL`銆?
-鍥炶皟鍏ュ彛锛?
+也可以使用环境变量：`GROUP_BUY_WECHAT_PAY_APPID`、`GROUP_BUY_WECHAT_PAY_MERCHANT_ID`、`GROUP_BUY_WECHAT_PAY_MERCHANT_SERIAL_NO`、`GROUP_BUY_WECHAT_PAY_API_V3_KEY`、`GROUP_BUY_WECHAT_PAY_PRIVATE_KEY_PATH`、`GROUP_BUY_WECHAT_PAY_NOTIFY_URL`。
+
+回调入口：
+
 ```text
 POST /api/pay/wechat/notify
 ```
 
-寰俊鏀粯鍥炶皟楠岀鍜岃В瀵嗙敱 SDK 瀹屾垚銆傚洖璋冧細鏍￠獙鏀粯閲戦锛屽苟閫氳繃 `attach` 涓殑璁㈠崟 ID 鎴?`GB-璁㈠崟ID-...` 鏍煎紡鐨?`out_trade_no` 鎺ㄨ繘璁㈠崟鐘舵€併€?
-## 瀹氭椂浠诲姟閰嶇疆
+微信支付回调验签和解密由 SDK 完成。回调会校验支付金额，并通过 `attach` 中的订单 ID 或 `GB-订单ID-...` 格式的 `out_trade_no` 推进订单状态。
 
-绯荤粺鍖呭惈涓や釜瀹氭椂浠诲姟锛?
-**浣ｉ噾缁撶畻**锛氶粯璁ゆ瘡 10 鍒嗛挓鎵弿骞剁粨绠楀彲缁撶畻浣ｉ噾锛?
+## 定时任务配置
+
+系统包含两个定时任务：
+
+**佣金结算**：默认每 10 分钟扫描并结算可结算佣金：
+
 ```yaml
 group-buy:
   commission-settlement:
@@ -138,7 +168,8 @@ group-buy:
     cron: 0 0/10 * * * ?
 ```
 
-**璁㈠崟瓒呮椂鍙栨秷**锛氶粯璁ゆ瘡鍒嗛挓鎵弿瓒呮椂鏈粯娆捐鍗曞苟鑷姩鍙栨秷锛堝悓鏃跺洖琛ュ簱瀛橈級锛?
+**订单超时取消**：默认每分钟扫描超时未付款订单并自动取消（同时回补库存）：
+
 ```yaml
 group-buy:
   order:
@@ -148,25 +179,28 @@ group-buy:
     cron: 0 * * * * ?
 ```
 
-濡傞渶鍏抽棴鑷姩缁撶畻鎴栬秴鏃跺彇娑堬紝鍙皢瀵瑰簲 `enabled` 鏀逛负 `false`锛屼粛鐒跺彲浠ラ€氳繃绠＄悊绔帴鍙ｆ墜鍔ㄨЕ鍙戙€?
-## 杩愯椤圭洰
+如需关闭自动结算或超时取消，可将对应 `enabled` 改为 `false`，仍然可以通过管理端接口手动触发。
+
+## 运行项目
 
 ```bash
 mvn spring-boot:run
 ```
 
-Windows 涔熷彲浠ヨ繍琛岋細
+Windows 也可以运行：
 
 ```bat
 run-dev.bat
 ```
 
-鍚姩鍚庢帴鍙ｅ湴鍧€锛?
+启动后接口地址：
+
 ```text
 http://localhost:8080
 ```
 
-椤甸潰鍏ュ彛锛?
+页面入口：
+
 ```text
 http://localhost:8080/login.html
 http://localhost:8080/admin.html
@@ -174,42 +208,44 @@ http://localhost:8080/user.html
 http://localhost:8080/leader.html
 ```
 
-濡傛灉 Maven 渚濊禆涓嬭浇澶辫触锛屼紭鍏堟鏌ョ綉缁溿€佷唬鐞嗘垨 Maven 闀滃儚閰嶇疆銆?
-## 鏍稿績涓氬姟娴佺▼
+如果 Maven 依赖下载失败，优先检查网络、代理或 Maven 镜像配置。
+
+## 核心业务流程
 
 ```text
-绠＄悊鍛樺垱寤哄晢鍝?-> 绠＄悊鍛樺垱寤哄洟璐椿鍔?-> 鐢ㄦ埛鍙傚洟涓嬪崟
--> 鐢ㄦ埛浠樻
--> 鍥㈤暱鏍搁攢
--> 浣ｉ噾鍙樹负鍙粨绠?-> Quartz 鑷姩缁撶畻鎴栫鐞嗗憳鎵嬪姩缁撶畻
--> 璁㈠崟瀹屾垚
+管理员创建商品 -> 管理员创建团购活动 -> 用户参团下单
+-> 用户付款
+-> 团长核销
+-> 佣金变为可结算 -> Quartz 自动结算或管理员手动结算
+-> 订单完成
 ```
 
-璁㈠崟鐘舵€佹祦杞細
+订单状态流转：
 
 ```text
 PENDING_PAYMENT
--> DEPOSIT_PAID锛堝畾閲戝熬娆炬ā寮忛浠樻锛?-> PAID
+-> DEPOSIT_PAID（定金尾款模式首付款）-> PAID
 -> VERIFIED
 -> COMPLETED
 ```
 
-鍙栨秷鍜岄€€娆惧垎鏀細
+取消和退款分支：
 
 ```text
 PENDING_PAYMENT -> CANCELLED
 PAID/DEPOSIT_PAID -> REFUND_REQUESTED -> REFUNDED
 ```
 
-娲诲姩鐘舵€佹祦杞細
+活动状态流转：
 
 ```text
 NOT_STARTED -> RUNNING -> ENDED
-RUNNING -> CLOSED锛堢鐞嗗憳鎵嬪姩鍏抽棴锛?```
+RUNNING -> CLOSED（管理员手动关闭）
+```
 
-## 涓昏鎺ュ彛
+## 主要接口
 
-绠＄悊绔細
+管理端：
 
 - `POST /api/auth/login`
 - `POST /api/auth/wx-login`
@@ -228,7 +264,7 @@ RUNNING -> CLOSED锛堢鐞嗗憳鎵嬪姩鍏抽棴锛?```
 - `POST /api/admin/refunds/{refundId}/approve`
 - `POST /api/admin/orders/cancel-timeout`
 
-鐢ㄦ埛绔細
+用户端：
 
 - `GET /api/user/activities`
 - `POST /api/user/orders`
@@ -239,34 +275,41 @@ RUNNING -> CLOSED锛堢鐞嗗憳鎵嬪姩鍏抽棴锛?```
 - `GET /api/user/{userId}/orders`
 - `GET /api/user/{userId}/refunds`
 
-鍥㈤暱绔細
+团长端：
 
 - `GET /api/leader/{leaderId}/orders?status=PAID`
 - `POST /api/leader/orders/{orderId}/verify`
 - `GET /api/leader/{leaderId}/commissions`
 
-## 鎺ュ彛绀轰緥
+## 接口示例
 
-鍙互鏌ョ湅锛?
+可以查看：
+
 ```text
 docs/api-examples.http
 ```
 
-## 娴嬭瘯
+## 测试
 
-椤圭洰鍖呭惈 H2 鍐呭瓨鏁版嵁搴撻泦鎴愭祴璇曪紝涓嶉渶瑕佹湰鏈?MySQL 鍗冲彲鎵ц鏍稿績娴佺▼楠岃瘉锛?
+项目包含 H2 内存数据库集成测试，不需要本机 MySQL 即可执行核心流程验证：
+
 ```bash
 mvn test
 ```
 
-褰撳墠娴嬭瘯瑕嗙洊鐧诲綍銆佹潈闄愩€佸畬鏁磋鍗曟祦銆佸畾閲戝熬娆炬敮浠樸€佹敮浠樿褰曘€佸彇娑堛€侀€€娆俱€佸晢鍝佷笅鏋躲€佹椿鍔ㄩ檺璐拰鐘舵€佹満銆?
-## 瀹炶鎶ュ憡
+当前测试覆盖登录、权限、完整订单流、定金尾款支付、支付记录、取消、退款、商品下架、活动限购和状态机。
 
-瀹屾暣浜や粯璇存槑鍙互鏌ョ湅锛?
+## 实训报告
+
+完整交付说明可以查看：
+
 ```text
 docs/final-report.md
 ```
 
-## 涓嬩竴闃舵寤鸿
+## 下一阶段建议
 
-1. ~~鎺ュ叆鐪熷疄寰俊鏀粯鍥炶皟锛岀敱鍥炶皟鎺ㄨ繘璁㈠崟鏀粯鐘舵€併€倊~锛堝凡瀹屾垚锛?2. ~~澧炲姞璁㈠崟瓒呮椂鍙栨秷銆佸簱瀛樺洖琛ャ€侀€€娆惧悗浣ｉ噾鍐叉绛夎竟鐣屽鐞嗐€倊~锛堝凡瀹屾垚锛?3. ~~鐢?Vue 鎴?React 閲嶆瀯鍓嶇椤甸潰锛屽鍔犲垎椤点€佺瓫閫夊拰鏇村畬鏁寸殑琛ㄥ崟鏍￠獙銆倊~锛堝凡瀹屾垚锛?4. ~~澧炲姞鍚庣鏈嶅姟 Dockerfile锛屽皢 MySQL 鍜屽簲鐢ㄦ湇鍔′竴璧风撼鍏?Compose銆倊~锛堝凡瀹屾垚锛?
+1. ~~接入真实微信支付回调，由回调推进订单支付状态。~~（已完成）
+2. ~~增加订单超时取消、库存回补、退款后佣金冲正等边界处理。~~（已完成）
+3. ~~用 Vue 或 React 重构前端页面，增加分页、筛选和更完整的表单校验。~~（已完成）
+4. ~~增加后端服务 Dockerfile，将 MySQL 和应用服务一起纳入 Compose。~~（已完成）
