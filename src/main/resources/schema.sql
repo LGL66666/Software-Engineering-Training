@@ -99,7 +99,11 @@ CREATE TABLE IF NOT EXISTS payment_record (
   channel VARCHAR(32) NOT NULL,
   status VARCHAR(32) NOT NULL,
   paid_at DATETIME NULL,
+  out_trade_no VARCHAR(64) NULL,
+  transaction_id VARCHAR(64) NULL,
+  notified_at DATETIME NULL,
   PRIMARY KEY (id),
+  UNIQUE KEY uk_payment_record_out_trade_no (out_trade_no),
   KEY idx_payment_record_order_id (order_id),
   KEY idx_payment_record_user_id (user_id),
   KEY idx_payment_record_status (status)

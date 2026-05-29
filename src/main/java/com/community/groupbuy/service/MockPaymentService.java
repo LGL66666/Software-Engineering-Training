@@ -24,18 +24,43 @@ public class MockPaymentService implements PaymentService {
     @Override
     @Transactional
     public PaymentRecord payWithMockChannel(Order order, BigDecimal amount) {
+        return recordSuccessfulPayment(order, amount, PaymentChannel.MOCK, null, null);
+    }
+
+    @Override
+    @Transactional
+    public PaymentRecord recordSuccessfulPayment(
+            Order order,
+            BigDecimal amount,
+            PaymentChannel channel,
+            String outTradeNo,
+            String transactionId
+    ) {
+        LocalDateTime now = LocalDateTime.now();
         PaymentRecord record = new PaymentRecord(
                 null,
                 order.getId(),
                 order.getUserId(),
                 amount,
                 order.getPaymentType(),
-                PaymentChannel.MOCK,
+                channel,
                 PaymentStatus.SUCCESS,
-                LocalDateTime.now()
+                now,
+                outTradeNo,
+                transactionId,
+                now
         );
         paymentRecordMapper.insert(record);
         return record;
+    }
+
+    @Override
+    public PaymentRecord findByOutTradeNo(String outTradeNo) {
+        if (outTradeNo == null || outTradeNo.isBlank()) {
+            return null;
+        }
+        return paymentRecordMapper.selectOne(Wrappers.<PaymentRecord>lambdaQuery()
+                .eq(PaymentRecord::getOutTradeNo, outTradeNo));
     }
 
     @Override

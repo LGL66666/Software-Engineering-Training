@@ -264,7 +264,7 @@ async function handleToggleStatus(product) {
 }
 
 // Activity form
-const activityForm = reactive({ productId: 1, title: 'Community Apple Group Buy', description: '社区团购限时活动', limitPerUser: null, minGroupSize: 10, startAt: '2026-01-01T09:00:00', endAt: '2099-12-31T23:59:59' })
+const activityForm = reactive({ productId: 1, title: 'Community Apple Group Buy', description: '社区团购限时活动', limitPerUser: null, minGroupSize: 10, startAt: '2026-01-01T09:00', endAt: '2099-12-31T23:59' })
 const activityErrors = reactive({ productId: '', title: '', time: '' })
 const activityLoading = ref(false)
 const activities = reactive({ records: [], total: 0, totalPages: 0, loading: false })
@@ -293,7 +293,7 @@ async function handleCreateActivity() {
       description: activityForm.description,
       limitPerUser: activityForm.limitPerUser || null,
       minGroupSize: activityForm.minGroupSize,
-      startAt: activityForm.startAt, endAt: activityForm.endAt
+      startAt: activityForm.startAt + ':00', endAt: activityForm.endAt + ':00'
     })
     showSuccess('活动创建成功'); loadActivities()
   } catch (e) { showError(e) } finally { activityLoading.value = false }

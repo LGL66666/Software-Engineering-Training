@@ -5,7 +5,7 @@ spring:
   application:
     name: group-buy
   datasource:
-    url: ${GROUP_BUY_DB_URL:jdbc:mysql://localhost:3306/group_buy?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false}
+    url: ${GROUP_BUY_DB_URL:jdbc:mysql://localhost:3306/group_buy?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
     username: ${GROUP_BUY_DB_USERNAME:root}
     password: ${GROUP_BUY_DB_PASSWORD:Qq18124847385}
     driver-class-name: com.mysql.cj.jdbc.Driver
@@ -23,8 +23,11 @@ group-buy:
       secret: ${GROUP_BUY_WX_MINIAPP_SECRET:}
   wechat-pay:
     enabled: ${GROUP_BUY_WECHAT_PAY_ENABLED:false}
+    appid: ${GROUP_BUY_WECHAT_PAY_APPID:}
     merchant-id: ${GROUP_BUY_WECHAT_PAY_MERCHANT_ID:}
-    certificate-path: ${GROUP_BUY_WECHAT_PAY_CERTIFICATE_PATH:}
+    merchant-serial-no: ${GROUP_BUY_WECHAT_PAY_MERCHANT_SERIAL_NO:}
+    api-v3-key: ${GROUP_BUY_WECHAT_PAY_API_V3_KEY:}
+    private-key-path: ${GROUP_BUY_WECHAT_PAY_PRIVATE_KEY_PATH:}
     notify-url: ${GROUP_BUY_WECHAT_PAY_NOTIFY_URL:}
   commission-settlement:
     enabled: ${GROUP_BUY_COMMISSION_SETTLEMENT_ENABLED:true}
@@ -44,6 +47,16 @@ mybatis-plus:
   global-config:
     db-config:
       id-type: auto
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+      show-components: when-authorized
 
 logging:
   level:

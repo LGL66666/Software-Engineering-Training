@@ -14,6 +14,9 @@ group-buy:
       secret:
   wechat-pay:
     enabled: false
+    appid:
     merchant-id:
-    certificate-path:
+    merchant-serial-no:
+    api-v3-key:
+    private-key-path:
     notify-url:

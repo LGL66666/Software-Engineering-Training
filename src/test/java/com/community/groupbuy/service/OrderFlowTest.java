@@ -1,17 +1,23 @@
 package com.community.groupbuy.service;
 
+import com.community.groupbuy.dto.WechatPayNotifyData;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import static org.hamcrest.Matchers.comparesEqualTo;
 import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -29,6 +35,9 @@ class OrderFlowTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @MockBean
+    private WechatPayNotifyParser wechatPayNotifyParser;
 
     @Test
     void fullOrderFlowCanRunWithH2() throws Exception {
@@ -368,6 +377,117 @@ class OrderFlowTest {
                 .andExpect(jsonPath("$.data", hasSize(0)));
     }
 
+    @Test
+    void wechatNotifyCanMarkFullOrderPaid() throws Exception {
+        String adminToken = login("admin", "admin123");
+        String userToken = login("user", "user123");
+        Long productId = createProduct(adminToken);
+        Long activityId = createActivity(adminToken, productId);
+        Long orderId = createOrder(userToken, activityId, 1, "FULL");
+        whenWechatNotify(orderId, "GB-" + orderId + "-full", "wx-full-1", "99.00");
+
+        postWechatNotify()
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value("SUCCESS"));
+
+        mockMvc.perform(get("/api/admin/orders")
+                        .param("status", "PAID")
+                        .header("Authorization", bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.records", hasSize(1)))
+                .andExpect(jsonPath("$.data.records[0].id").value(orderId));
+
+        mockMvc.perform(get("/api/user/orders/{orderId}/payments", orderId)
+                        .header("Authorization", bearer(userToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.records", hasSize(1)))
+                .andExpect(jsonPath("$.data.records[0].channel").value("WECHAT"))
+                .andExpect(jsonPath("$.data.records[0].outTradeNo").value("GB-" + orderId + "-full"));
+    }
+
+    @Test
+    void wechatNotifyCanCompleteDepositBalanceOrderInTwoPayments() throws Exception {
+        String adminToken = login("admin", "admin123");
+        String userToken = login("user", "user123");
+        Long productId = createProduct(adminToken);
+        Long activityId = createActivity(adminToken, productId);
+        Long orderId = createOrder(userToken, activityId, 1, "DEPOSIT_BALANCE");
+
+        whenWechatNotify(orderId, "GB-" + orderId + "-deposit", "wx-deposit-1", "19.80");
+        postWechatNotify()
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value("SUCCESS"));
+        mockMvc.perform(get("/api/admin/orders")
+                        .param("status", "DEPOSIT_PAID")
+                        .header("Authorization", bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.records[0].id").value(orderId));
+
+        whenWechatNotify(orderId, "GB-" + orderId + "-balance", "wx-balance-1", "79.20");
+        postWechatNotify()
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value("SUCCESS"));
+        mockMvc.perform(get("/api/admin/orders")
+                        .param("status", "PAID")
+                        .header("Authorization", bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.records[0].id").value(orderId));
+
+        mockMvc.perform(get("/api/user/orders/{orderId}/payments", orderId)
+                        .header("Authorization", bearer(userToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.records", hasSize(2)))
+                .andExpect(jsonPath("$.data.records[0].channel").value("WECHAT"))
+                .andExpect(jsonPath("$.data.records[1].channel").value("WECHAT"));
+    }
+
+    @Test
+    void duplicateWechatNotifyIsIdempotent() throws Exception {
+        String adminToken = login("admin", "admin123");
+        String userToken = login("user", "user123");
+        Long productId = createProduct(adminToken);
+        Long activityId = createActivity(adminToken, productId);
+        setCommissionRule(adminToken, productId);
+        Long orderId = createOrder(userToken, activityId, 1, "FULL");
+        whenWechatNotify(orderId, "GB-" + orderId + "-full", "wx-full-dup", "99.00");
+
+        postWechatNotify().andExpect(jsonPath("$.code").value("SUCCESS"));
+        postWechatNotify().andExpect(jsonPath("$.code").value("SUCCESS"));
+
+        mockMvc.perform(get("/api/user/orders/{orderId}/payments", orderId)
+                        .header("Authorization", bearer(userToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.records", hasSize(1)));
+        mockMvc.perform(get("/api/admin/commissions")
+                        .header("Authorization", bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.records", hasSize(6)));
+    }
+
+    @Test
+    void invalidWechatNotifyDoesNotAdvanceOrder() throws Exception {
+        String adminToken = login("admin", "admin123");
+        String userToken = login("user", "user123");
+        Long productId = createProduct(adminToken);
+        Long activityId = createActivity(adminToken, productId);
+        Long orderId = createOrder(userToken, activityId, 1, "FULL");
+        whenWechatNotify(orderId, "GB-" + orderId + "-bad", "wx-bad-1", "1.23");
+
+        postWechatNotify()
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value("FAIL"));
+
+        mockMvc.perform(get("/api/admin/orders")
+                        .param("status", "PENDING_PAYMENT")
+                        .header("Authorization", bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.records[0].id").value(orderId));
+        mockMvc.perform(get("/api/user/orders/{orderId}/payments", orderId)
+                        .header("Authorization", bearer(userToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.records", hasSize(0)));
+    }
+
     private String login(String username, String password) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/auth/login")
                         .contentType(JSON)
@@ -452,6 +572,27 @@ class OrderFlowTest {
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(0));
+    }
+
+    private void whenWechatNotify(Long orderId, String outTradeNo, String transactionId, String amount) {
+        when(wechatPayNotifyParser.parse(anyString(), any()))
+                .thenReturn(new WechatPayNotifyData(
+                        outTradeNo,
+                        transactionId,
+                        "SUCCESS",
+                        new BigDecimal(amount),
+                        orderId.toString()
+                ));
+    }
+
+    private org.springframework.test.web.servlet.ResultActions postWechatNotify() throws Exception {
+        return mockMvc.perform(post("/api/pay/wechat/notify")
+                .contentType(JSON)
+                .header("Wechatpay-Timestamp", "1700000000")
+                .header("Wechatpay-Nonce", "nonce")
+                .header("Wechatpay-Signature", "signature")
+                .header("Wechatpay-Serial", "serial")
+                .content("{}"));
     }
 
     private JsonNode data(MvcResult result) throws Exception {

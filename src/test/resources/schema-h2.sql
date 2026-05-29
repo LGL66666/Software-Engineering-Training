@@ -108,9 +108,13 @@ CREATE TABLE payment_record (
   channel VARCHAR(32) NOT NULL,
   status VARCHAR(32) NOT NULL,
   paid_at DATETIME NULL,
+  out_trade_no VARCHAR(64) NULL,
+  transaction_id VARCHAR(64) NULL,
+  notified_at DATETIME NULL,
   PRIMARY KEY (id)
 );
 
+CREATE UNIQUE INDEX uk_payment_record_out_trade_no ON payment_record(out_trade_no);
 CREATE INDEX idx_payment_record_order_id ON payment_record(order_id);
 CREATE INDEX idx_payment_record_user_id ON payment_record(user_id);
 CREATE INDEX idx_payment_record_status ON payment_record(status);

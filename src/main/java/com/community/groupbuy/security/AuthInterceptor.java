@@ -1,6 +1,7 @@
 package com.community.groupbuy.security;
 
 import com.community.groupbuy.common.BizException;
+import org.slf4j.MDC;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Component;
@@ -22,7 +23,9 @@ public class AuthInterceptor implements HandlerInterceptor {
         if (header == null || !header.startsWith(BEARER_PREFIX)) {
             throw new BizException(401, "Login required");
         }
-        AuthContext.set(tokenService.parseToken(header.substring(BEARER_PREFIX.length())));
+        AuthUser authUser = tokenService.parseToken(header.substring(BEARER_PREFIX.length()));
+        AuthContext.set(authUser);
+        MDC.put("userId", String.valueOf(authUser.getId()));
         return true;
     }
 
@@ -34,5 +37,6 @@ public class AuthInterceptor implements HandlerInterceptor {
             Exception exception
     ) {
         AuthContext.clear();
+        MDC.clear();
     }
 }

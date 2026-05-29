@@ -20,6 +20,9 @@ public class PaymentRecord {
     private PaymentChannel channel;
     private PaymentStatus status;
     private LocalDateTime paidAt;
+    private String outTradeNo;
+    private String transactionId;
+    private LocalDateTime notifiedAt;
 
     public PaymentRecord() {
     }
@@ -32,7 +35,10 @@ public class PaymentRecord {
             PaymentType paymentType,
             PaymentChannel channel,
             PaymentStatus status,
-            LocalDateTime paidAt
+            LocalDateTime paidAt,
+            String outTradeNo,
+            String transactionId,
+            LocalDateTime notifiedAt
     ) {
         this.id = id;
         this.orderId = orderId;
@@ -42,6 +48,9 @@ public class PaymentRecord {
         this.channel = channel;
         this.status = status;
         this.paidAt = paidAt;
+        this.outTradeNo = outTradeNo;
+        this.transactionId = transactionId;
+        this.notifiedAt = notifiedAt;
     }
 
     public Long getId() {
@@ -106,5 +115,29 @@ public class PaymentRecord {
 
     public void setPaidAt(LocalDateTime paidAt) {
         this.paidAt = paidAt;
+    }
+
+    public String getOutTradeNo() {
+        return outTradeNo;
+    }
+
+    public void setOutTradeNo(String outTradeNo) {
+        this.outTradeNo = outTradeNo;
+    }
+
+    public String getTransactionId() {
+        return transactionId;
+    }
+
+    public void setTransactionId(String transactionId) {
+        this.transactionId = transactionId;
+    }
+
+    public LocalDateTime getNotifiedAt() {
+        return notifiedAt;
+    }
+
+    public void setNotifiedAt(LocalDateTime notifiedAt) {
+        this.notifiedAt = notifiedAt;
     }
 }

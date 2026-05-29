@@ -31,9 +31,16 @@ services:
       GROUP_BUY_DB_USERNAME: root
       GROUP_BUY_DB_PASSWORD: 123456
       GROUP_BUY_TOKEN_SECRET: docker-production-secret-change-me
+      SPRING_PROFILES_ACTIVE: docker
     depends_on:
       mysql:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
 
 volumes:
   group-buy-mysql-data:

@@ -6,6 +6,8 @@ import com.community.groupbuy.common.PageResult;
 import com.community.groupbuy.domain.ActivityStatus;
 import com.community.groupbuy.domain.OrderStateMachine;
 import com.community.groupbuy.domain.OrderStatus;
+import com.community.groupbuy.domain.PaymentChannel;
+import com.community.groupbuy.domain.PaymentStatus;
 import com.community.groupbuy.domain.PaymentType;
 import com.community.groupbuy.domain.RefundStatus;
 import com.community.groupbuy.dto.OrderCreateRequest;
@@ -116,24 +118,61 @@ public class OrderService {
     }
 
     private Order pay(Order order, Long userId) {
+        return applySuccessfulPayment(order.getId(), expectedPaymentAmount(order), PaymentChannel.MOCK, null, null);
+    }
+
+    @Transactional
+    public synchronized Order applySuccessfulPayment(
+            Long orderId,
+            BigDecimal amount,
+            PaymentChannel channel,
+            String outTradeNo,
+            String transactionId
+    ) {
+        Order order = getRequired(orderId);
+        if (outTradeNo != null && !outTradeNo.isBlank()) {
+            var existing = paymentService.findByOutTradeNo(outTradeNo);
+            if (existing != null) {
+                if (!existing.getOrderId().equals(orderId)) {
+                    throw new BizException("Payment notification does not match order");
+                }
+                if (existing.getStatus() == PaymentStatus.SUCCESS) {
+                    return order;
+                }
+            }
+        }
+
         OrderStatus nextStatus = OrderStateMachine.nextAfterPayment(order.getStatus(), order.getPaymentType());
-        BigDecimal paymentAmount;
+        BigDecimal expectedAmount = expectedPaymentAmount(order);
+        if (amount == null || expectedAmount.compareTo(amount.setScale(2, RoundingMode.HALF_UP)) != 0) {
+            throw new BizException("Payment amount does not match order");
+        }
+
         if (nextStatus == OrderStatus.PAID) {
-            paymentAmount = order.getTotalAmount().subtract(order.getPaidAmount());
             order.setPaidAmount(order.getTotalAmount());
         } else if (nextStatus == OrderStatus.DEPOSIT_PAID) {
-            paymentAmount = order.getDepositAmount();
             order.setPaidAmount(order.getDepositAmount());
         } else {
-            paymentAmount = BigDecimal.ZERO;
+            throw new BizException("Current order status does not allow payment");
         }
-        paymentService.payWithMockChannel(order, paymentAmount);
+        paymentService.recordSuccessfulPayment(order, expectedAmount, channel, outTradeNo, transactionId);
         order.setStatus(nextStatus);
         orderMapper.updateById(order);
         if (nextStatus == OrderStatus.PAID) {
             commissionService.createPending(order);
         }
         return order;
+    }
+
+    private BigDecimal expectedPaymentAmount(Order order) {
+        OrderStatus nextStatus = OrderStateMachine.nextAfterPayment(order.getStatus(), order.getPaymentType());
+        if (nextStatus == OrderStatus.PAID) {
+            return order.getTotalAmount().subtract(order.getPaidAmount()).setScale(2, RoundingMode.HALF_UP);
+        }
+        if (nextStatus == OrderStatus.DEPOSIT_PAID) {
+            return order.getDepositAmount().setScale(2, RoundingMode.HALF_UP);
+        }
+        return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
     }
 
     @Transactional
