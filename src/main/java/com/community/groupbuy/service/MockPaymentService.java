@@ -1,6 +1,8 @@
 package com.community.groupbuy.service;
 
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.community.groupbuy.common.PageResult;
 import com.community.groupbuy.domain.PaymentChannel;
 import com.community.groupbuy.domain.PaymentStatus;
 import com.community.groupbuy.mapper.PaymentRecordMapper;
@@ -8,7 +10,6 @@ import com.community.groupbuy.model.Order;
 import com.community.groupbuy.model.PaymentRecord;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,13 +39,18 @@ public class MockPaymentService implements PaymentService {
     }
 
     @Override
-    public List<PaymentRecord> list() {
-        return paymentRecordMapper.selectList(null);
+    public PageResult<PaymentRecord> listAll(int page, int size) {
+        Page<PaymentRecord> mpPage = new Page<>(page, size);
+        paymentRecordMapper.selectPage(mpPage, Wrappers.<PaymentRecord>lambdaQuery().orderByAsc(PaymentRecord::getId));
+        return PageResult.from(mpPage);
     }
 
     @Override
-    public List<PaymentRecord> listByOrder(Long orderId) {
-        return paymentRecordMapper.selectList(Wrappers.<PaymentRecord>lambdaQuery()
-                .eq(PaymentRecord::getOrderId, orderId));
+    public PageResult<PaymentRecord> listByOrder(Long orderId, int page, int size) {
+        Page<PaymentRecord> mpPage = new Page<>(page, size);
+        paymentRecordMapper.selectPage(mpPage, Wrappers.<PaymentRecord>lambdaQuery()
+                .eq(PaymentRecord::getOrderId, orderId)
+                .orderByAsc(PaymentRecord::getId));
+        return PageResult.from(mpPage);
     }
 }

@@ -1,6 +1,8 @@
 package com.community.groupbuy.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.community.groupbuy.common.BizException;
+import com.community.groupbuy.common.PageResult;
 import com.community.groupbuy.domain.ActivityStatus;
 import com.community.groupbuy.domain.OrderStateMachine;
 import com.community.groupbuy.domain.OrderStatus;
@@ -221,44 +223,49 @@ public class OrderService {
         return order;
     }
 
-    public List<Order> list() {
-        return orderMapper.selectList(null);
-    }
-
-    public List<Order> listByStatus(OrderStatus status) {
-        if (status == null) {
-            return list();
+    public PageResult<Order> listByStatus(OrderStatus status, int page, int size) {
+        Page<Order> mpPage = new Page<>(page, size);
+        var wrapper = Wrappers.<Order>lambdaQuery();
+        if (status != null) {
+            wrapper.eq(Order::getStatus, status);
         }
-        return orderMapper.selectList(Wrappers.<Order>lambdaQuery()
-                .eq(Order::getStatus, status));
+        wrapper.orderByDesc(Order::getCreatedAt);
+        orderMapper.selectPage(mpPage, wrapper);
+        return PageResult.from(mpPage);
     }
 
-    public List<Order> listByUser(Long userId) {
-        return orderMapper.selectList(Wrappers.<Order>lambdaQuery()
-                .eq(Order::getUserId, userId));
+    public PageResult<Order> listByUser(Long userId, int page, int size) {
+        Page<Order> mpPage = new Page<>(page, size);
+        orderMapper.selectPage(mpPage, Wrappers.<Order>lambdaQuery()
+                .eq(Order::getUserId, userId)
+                .orderByDesc(Order::getCreatedAt));
+        return PageResult.from(mpPage);
     }
 
-    public List<Order> listByLeader(Long leaderId) {
-        return orderMapper.selectList(Wrappers.<Order>lambdaQuery()
-                .eq(Order::getLeaderId, leaderId));
-    }
-
-    public List<Order> listByLeaderAndStatus(Long leaderId, OrderStatus status) {
-        if (status == null) {
-            return listByLeader(leaderId);
+    public PageResult<Order> listByLeaderAndStatus(Long leaderId, OrderStatus status, int page, int size) {
+        Page<Order> mpPage = new Page<>(page, size);
+        var wrapper = Wrappers.<Order>lambdaQuery()
+                .eq(Order::getLeaderId, leaderId);
+        if (status != null) {
+            wrapper.eq(Order::getStatus, status);
         }
-        return orderMapper.selectList(Wrappers.<Order>lambdaQuery()
-                .eq(Order::getLeaderId, leaderId)
-                .eq(Order::getStatus, status));
+        wrapper.orderByDesc(Order::getCreatedAt);
+        orderMapper.selectPage(mpPage, wrapper);
+        return PageResult.from(mpPage);
     }
 
-    public List<RefundRecord> listRefunds() {
-        return refundRecordMapper.selectList(null);
+    public PageResult<RefundRecord> listRefunds(int page, int size) {
+        Page<RefundRecord> mpPage = new Page<>(page, size);
+        refundRecordMapper.selectPage(mpPage, Wrappers.<RefundRecord>lambdaQuery().orderByDesc(RefundRecord::getId));
+        return PageResult.from(mpPage);
     }
 
-    public List<RefundRecord> listRefundsByUser(Long userId) {
-        return refundRecordMapper.selectList(Wrappers.<RefundRecord>lambdaQuery()
-                .eq(RefundRecord::getUserId, userId));
+    public PageResult<RefundRecord> listRefundsByUser(Long userId, int page, int size) {
+        Page<RefundRecord> mpPage = new Page<>(page, size);
+        refundRecordMapper.selectPage(mpPage, Wrappers.<RefundRecord>lambdaQuery()
+                .eq(RefundRecord::getUserId, userId)
+                .orderByDesc(RefundRecord::getId));
+        return PageResult.from(mpPage);
     }
 
     @Transactional

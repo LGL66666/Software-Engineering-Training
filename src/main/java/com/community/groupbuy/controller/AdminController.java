@@ -1,6 +1,7 @@
 package com.community.groupbuy.controller;
 
 import com.community.groupbuy.common.ApiResponse;
+import com.community.groupbuy.common.PageResult;
 import com.community.groupbuy.domain.OrderStatus;
 import com.community.groupbuy.domain.UserRole;
 import com.community.groupbuy.domain.ProductStatus;
@@ -60,9 +61,11 @@ public class AdminController {
     }
 
     @GetMapping("/products")
-    public ApiResponse<List<Product>> listProducts() {
+    public ApiResponse<PageResult<Product>> listProducts(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size) {
         AuthContext.requireRole(UserRole.ADMIN);
-        return ApiResponse.ok(productService.list());
+        return ApiResponse.ok(productService.list(page, size));
     }
 
     @PutMapping("/products/{productId}/status")
@@ -82,9 +85,11 @@ public class AdminController {
     }
 
     @GetMapping("/activities")
-    public ApiResponse<List<GroupActivity>> listActivities() {
+    public ApiResponse<PageResult<GroupActivity>> listActivities(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size) {
         AuthContext.requireRole(UserRole.ADMIN);
-        return ApiResponse.ok(activityService.list());
+        return ApiResponse.ok(activityService.list(page, size));
     }
 
     @PostMapping("/activities/{activityId}/close")
@@ -103,9 +108,11 @@ public class AdminController {
     }
 
     @GetMapping("/commissions")
-    public ApiResponse<List<CommissionRecord>> listCommissions() {
+    public ApiResponse<PageResult<CommissionRecord>> listCommissions(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size) {
         AuthContext.requireRole(UserRole.ADMIN);
-        return ApiResponse.ok(commissionService.list());
+        return ApiResponse.ok(commissionService.list(page, size));
     }
 
     @PostMapping("/commissions/settle")
@@ -121,23 +128,28 @@ public class AdminController {
     }
 
     @GetMapping("/payments")
-    public ApiResponse<List<PaymentRecord>> listPayments() {
+    public ApiResponse<PageResult<PaymentRecord>> listPayments(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size) {
         AuthContext.requireRole(UserRole.ADMIN);
-        return ApiResponse.ok(paymentService.list());
+        return ApiResponse.ok(paymentService.listAll(page, size));
     }
 
     @GetMapping("/orders")
-    public ApiResponse<List<com.community.groupbuy.model.Order>> listOrders(
-            @RequestParam(required = false) OrderStatus status
-    ) {
+    public ApiResponse<PageResult<com.community.groupbuy.model.Order>> listOrders(
+            @RequestParam(required = false) OrderStatus status,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size) {
         AuthContext.requireRole(UserRole.ADMIN);
-        return ApiResponse.ok(orderService.listByStatus(status));
+        return ApiResponse.ok(orderService.listByStatus(status, page, size));
     }
 
     @GetMapping("/refunds")
-    public ApiResponse<List<RefundRecord>> listRefunds() {
+    public ApiResponse<PageResult<RefundRecord>> listRefunds(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size) {
         AuthContext.requireRole(UserRole.ADMIN);
-        return ApiResponse.ok(orderService.listRefunds());
+        return ApiResponse.ok(orderService.listRefunds(page, size));
     }
 
     @PostMapping("/refunds/{refundId}/approve")

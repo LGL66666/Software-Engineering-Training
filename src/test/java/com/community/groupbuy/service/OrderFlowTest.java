@@ -67,9 +67,9 @@ class OrderFlowTest {
         mockMvc.perform(get("/api/user/orders/{orderId}/payments", orderId)
                         .header("Authorization", bearer(userToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data", hasSize(1)))
-                .andExpect(jsonPath("$.data[0].amount").value(comparesEqualTo(198.00)))
-                .andExpect(jsonPath("$.data[0].channel").value("MOCK"));
+                .andExpect(jsonPath("$.data.records", hasSize(1)))
+                .andExpect(jsonPath("$.data.records[0].amount").value(comparesEqualTo(198.00)))
+                .andExpect(jsonPath("$.data.records[0].channel").value("MOCK"));
 
         mockMvc.perform(post("/api/leader/orders/{orderId}/verify", orderId)
                         .header("Authorization", bearer(leaderToken))
@@ -92,7 +92,7 @@ class OrderFlowTest {
                         .param("status", "COMPLETED")
                         .header("Authorization", bearer(leaderToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data[0].status").value("COMPLETED"));
+                .andExpect(jsonPath("$.data.records[0].status").value("COMPLETED"));
     }
 
     @Test
@@ -132,9 +132,9 @@ class OrderFlowTest {
         mockMvc.perform(get("/api/user/orders/{orderId}/payments", orderId)
                         .header("Authorization", bearer(userToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data", hasSize(2)))
-                .andExpect(jsonPath("$.data[0].amount").value(comparesEqualTo(19.80)))
-                .andExpect(jsonPath("$.data[1].amount").value(comparesEqualTo(79.20)));
+                .andExpect(jsonPath("$.data.records", hasSize(2)))
+                .andExpect(jsonPath("$.data.records[0].amount").value(comparesEqualTo(19.80)))
+                .andExpect(jsonPath("$.data.records[1].amount").value(comparesEqualTo(79.20)));
     }
 
     @Test
@@ -198,8 +198,8 @@ class OrderFlowTest {
                         .param("status", "CANCELLED")
                         .header("Authorization", bearer(adminToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data", hasSize(1)))
-                .andExpect(jsonPath("$.data[0].id").value(orderId));
+                .andExpect(jsonPath("$.data.records", hasSize(1)))
+                .andExpect(jsonPath("$.data.records[0].id").value(orderId));
     }
 
     @Test
@@ -232,8 +232,8 @@ class OrderFlowTest {
         mockMvc.perform(get("/api/user/100/refunds")
                         .header("Authorization", bearer(userToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data", hasSize(1)))
-                .andExpect(jsonPath("$.data[0].orderId").value(orderId));
+                .andExpect(jsonPath("$.data.records", hasSize(1)))
+                .andExpect(jsonPath("$.data.records[0].orderId").value(orderId));
 
         mockMvc.perform(post("/api/admin/refunds/{refundId}/approve", refundId)
                         .header("Authorization", bearer(adminToken)))
@@ -244,8 +244,8 @@ class OrderFlowTest {
                         .param("status", "REFUNDED")
                         .header("Authorization", bearer(adminToken)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data", hasSize(1)))
-                .andExpect(jsonPath("$.data[0].id").value(orderId));
+                .andExpect(jsonPath("$.data.records", hasSize(1)))
+                .andExpect(jsonPath("$.data.records[0].id").value(orderId));
     }
 
     @Test

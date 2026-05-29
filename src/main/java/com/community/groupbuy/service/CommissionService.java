@@ -1,6 +1,8 @@
 package com.community.groupbuy.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.community.groupbuy.common.BizException;
+import com.community.groupbuy.common.PageResult;
 import com.community.groupbuy.domain.CommissionStatus;
 import com.community.groupbuy.domain.OrderStateMachine;
 import com.community.groupbuy.dto.CommissionRuleRequest;
@@ -124,12 +126,17 @@ public class CommissionService {
         orderMapper.updateById(order);
     }
 
-    public List<CommissionRecord> list() {
-        return recordMapper.selectList(null);
+    public PageResult<CommissionRecord> list(int page, int size) {
+        Page<CommissionRecord> mpPage = new Page<>(page, size);
+        recordMapper.selectPage(mpPage, Wrappers.<CommissionRecord>lambdaQuery().orderByDesc(CommissionRecord::getId));
+        return PageResult.from(mpPage);
     }
 
-    public List<CommissionRecord> listByLeader(Long leaderId) {
-        return recordMapper.selectList(Wrappers.<CommissionRecord>lambdaQuery()
-                .eq(CommissionRecord::getLeaderId, leaderId));
+    public PageResult<CommissionRecord> listByLeader(Long leaderId, int page, int size) {
+        Page<CommissionRecord> mpPage = new Page<>(page, size);
+        recordMapper.selectPage(mpPage, Wrappers.<CommissionRecord>lambdaQuery()
+                .eq(CommissionRecord::getLeaderId, leaderId)
+                .orderByDesc(CommissionRecord::getId));
+        return PageResult.from(mpPage);
     }
 }

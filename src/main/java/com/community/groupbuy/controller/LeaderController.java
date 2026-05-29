@@ -1,6 +1,7 @@
 package com.community.groupbuy.controller;
 
 import com.community.groupbuy.common.ApiResponse;
+import com.community.groupbuy.common.PageResult;
 import com.community.groupbuy.domain.OrderStatus;
 import com.community.groupbuy.domain.UserRole;
 import com.community.groupbuy.dto.VerifyRequest;
@@ -9,7 +10,6 @@ import com.community.groupbuy.model.Order;
 import com.community.groupbuy.security.AuthContext;
 import com.community.groupbuy.service.CommissionService;
 import com.community.groupbuy.service.OrderService;
-import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -30,13 +30,14 @@ public class LeaderController {
     }
 
     @GetMapping("/{leaderId}/orders")
-    public ApiResponse<List<Order>> listLeaderOrders(
+    public ApiResponse<PageResult<Order>> listLeaderOrders(
             @PathVariable Long leaderId,
-            @RequestParam(required = false) OrderStatus status
-    ) {
+            @RequestParam(required = false) OrderStatus status,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size) {
         AuthContext.requireRole(UserRole.LEADER);
         AuthContext.requireSelf(leaderId);
-        return ApiResponse.ok(orderService.listByLeaderAndStatus(leaderId, status));
+        return ApiResponse.ok(orderService.listByLeaderAndStatus(leaderId, status, page, size));
     }
 
     @PostMapping("/orders/{orderId}/verify")
@@ -47,9 +48,12 @@ public class LeaderController {
     }
 
     @GetMapping("/{leaderId}/commissions")
-    public ApiResponse<List<CommissionRecord>> listLeaderCommissions(@PathVariable Long leaderId) {
+    public ApiResponse<PageResult<CommissionRecord>> listLeaderCommissions(
+            @PathVariable Long leaderId,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size) {
         AuthContext.requireRole(UserRole.LEADER);
         AuthContext.requireSelf(leaderId);
-        return ApiResponse.ok(commissionService.listByLeader(leaderId));
+        return ApiResponse.ok(commissionService.listByLeader(leaderId, page, size));
     }
 }

@@ -1,6 +1,8 @@
 package com.community.groupbuy.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.community.groupbuy.common.BizException;
+import com.community.groupbuy.common.PageResult;
 import com.community.groupbuy.domain.ActivityStateMachine;
 import com.community.groupbuy.domain.ActivityStatus;
 import com.community.groupbuy.dto.ActivityCreateRequest;
@@ -57,15 +59,20 @@ public class ActivityService {
         return activity;
     }
 
-    public List<GroupActivity> list() {
+    public PageResult<GroupActivity> list(int page, int size) {
         refreshStatuses();
-        return activityMapper.selectList(null);
+        Page<GroupActivity> mpPage = new Page<>(page, size);
+        activityMapper.selectPage(mpPage, Wrappers.<GroupActivity>lambdaQuery().orderByDesc(GroupActivity::getId));
+        return PageResult.from(mpPage);
     }
 
-    public List<GroupActivity> listRunning() {
+    public PageResult<GroupActivity> listRunning(int page, int size) {
         refreshStatuses();
-        return activityMapper.selectList(Wrappers.<GroupActivity>lambdaQuery()
-                .eq(GroupActivity::getStatus, ActivityStatus.RUNNING));
+        Page<GroupActivity> mpPage = new Page<>(page, size);
+        activityMapper.selectPage(mpPage, Wrappers.<GroupActivity>lambdaQuery()
+                .eq(GroupActivity::getStatus, ActivityStatus.RUNNING)
+                .orderByDesc(GroupActivity::getId));
+        return PageResult.from(mpPage);
     }
 
     public GroupActivity getRequired(Long id) {

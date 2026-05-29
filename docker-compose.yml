@@ -13,6 +13,27 @@ services:
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: group-buy-app
+    ports:
+      - "8080:8080"
+    environment:
+      GROUP_BUY_DB_URL: jdbc:mysql://mysql:3306/group_buy?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
+      GROUP_BUY_DB_USERNAME: root
+      GROUP_BUY_DB_PASSWORD: 123456
+      GROUP_BUY_TOKEN_SECRET: docker-production-secret-change-me
+    depends_on:
+      mysql:
+        condition: service_healthy
 
 volumes:
   group-buy-mysql-data:

@@ -1,6 +1,7 @@
 package com.community.groupbuy.controller;
 
 import com.community.groupbuy.common.ApiResponse;
+import com.community.groupbuy.common.PageResult;
 import com.community.groupbuy.domain.UserRole;
 import com.community.groupbuy.dto.OrderCreateRequest;
 import com.community.groupbuy.dto.RefundRequest;
@@ -12,12 +13,12 @@ import com.community.groupbuy.security.AuthContext;
 import com.community.groupbuy.service.ActivityService;
 import com.community.groupbuy.service.OrderService;
 import com.community.groupbuy.service.PaymentService;
-import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -34,9 +35,11 @@ public class UserController {
     }
 
     @GetMapping("/activities")
-    public ApiResponse<List<GroupActivity>> listRunningActivities() {
+    public ApiResponse<PageResult<GroupActivity>> listRunningActivities(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size) {
         AuthContext.requireRole(UserRole.USER);
-        return ApiResponse.ok(activityService.listRunning());
+        return ApiResponse.ok(activityService.listRunning(page, size));
     }
 
     @PostMapping("/orders")
@@ -68,24 +71,33 @@ public class UserController {
     }
 
     @GetMapping("/{userId}/orders")
-    public ApiResponse<List<Order>> listUserOrders(@PathVariable Long userId) {
+    public ApiResponse<PageResult<Order>> listUserOrders(
+            @PathVariable Long userId,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size) {
         AuthContext.requireRole(UserRole.USER);
         AuthContext.requireSelf(userId);
-        return ApiResponse.ok(orderService.listByUser(userId));
+        return ApiResponse.ok(orderService.listByUser(userId, page, size));
     }
 
     @GetMapping("/orders/{orderId}/payments")
-    public ApiResponse<List<PaymentRecord>> listOrderPayments(@PathVariable Long orderId) {
+    public ApiResponse<PageResult<PaymentRecord>> listOrderPayments(
+            @PathVariable Long orderId,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size) {
         AuthContext.requireRole(UserRole.USER);
         Order order = orderService.getRequired(orderId);
         AuthContext.requireSelf(order.getUserId());
-        return ApiResponse.ok(paymentService.listByOrder(orderId));
+        return ApiResponse.ok(paymentService.listByOrder(orderId, page, size));
     }
 
     @GetMapping("/{userId}/refunds")
-    public ApiResponse<List<RefundRecord>> listUserRefunds(@PathVariable Long userId) {
+    public ApiResponse<PageResult<RefundRecord>> listUserRefunds(
+            @PathVariable Long userId,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size) {
         AuthContext.requireRole(UserRole.USER);
         AuthContext.requireSelf(userId);
-        return ApiResponse.ok(orderService.listRefundsByUser(userId));
+        return ApiResponse.ok(orderService.listRefundsByUser(userId, page, size));
     }
 }

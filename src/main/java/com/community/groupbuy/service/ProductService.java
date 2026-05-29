@@ -1,12 +1,14 @@
 package com.community.groupbuy.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.community.groupbuy.common.BizException;
+import com.community.groupbuy.common.PageResult;
 import com.community.groupbuy.domain.ProductStatus;
 import com.community.groupbuy.dto.ProductCreateRequest;
 import com.community.groupbuy.mapper.ProductMapper;
 import com.community.groupbuy.model.Product;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import java.math.BigDecimal;
-import java.util.List;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -41,8 +43,10 @@ public class ProductService {
         return product;
     }
 
-    public List<Product> list() {
-        return productMapper.selectList(null);
+    public PageResult<Product> list(int page, int size) {
+        Page<Product> mpPage = new Page<>(page, size);
+        productMapper.selectPage(mpPage, Wrappers.<Product>lambdaQuery().orderByDesc(Product::getId));
+        return PageResult.from(mpPage);
     }
 
     public Product getRequired(Long id) {
